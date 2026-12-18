@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKDM maliyet hesaplayıcı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--soft:light-dark(#4a5b70,#a9b8ca);--sky:light-dark(#4fb3e8,#16466b);--line:light-dark(#dfe7ef,#22344a);--card:light-dark(#f4f9fd,#10213a);--acc:#ff7a1a;--good:light-dark(#10223a,#e8eef6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);background:var(--sky)}
+nav a{text-decoration:none;font-weight:600;padding:10px 0}
+.top{background:var(--sky);padding-top:4px}
+.top h1{font-size:clamp(30px,4.2vw,48px);max-width:22ch}
+.top p{max-width:64ch;margin:14px 0 0;font-size:17px}
+</style>
+<nav><a href="../">← Erdi Uğurlu</a><span>SKDM / CBAM</span></nav>
+<header class="top band"><div class="wrap">
+<h1>Doğrulanmış emisyon verisi AB'li alıcınıza ne kadar kazandırır?</h1>
+<p>Ürününüzü ve yıllık tonajınızı seçin. Hesaplayıcı, AB'li ithalatçının ödeyeceği SKDM maliyetini AB'nin varsayılan değerleriyle ve sizin doğrulanmış verinizle karşılaştırır.</p>
+</div></header>
+
+<style>
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(18px,3vw,40px);align-items:start}
+form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:16px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+label small{font-weight:400;color:var(--soft);font-size:13px}
+select,input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.out{display:grid;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.k{border-top:4px solid var(--line);padding-top:8px}
+.k.hi{border-color:var(--acc)}
+.k span{display:block;font-size:14px;color:var(--soft)}
+.k b{font-family:Outfit,sans-serif;font-size:clamp(26px,3vw,34px);font-weight:600}
+.cmp{display:grid;gap:10px}
+.cmp .r{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.track{height:34px;background:var(--line);border-radius:8px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-weight:600;font-size:14px;color:#10223a;white-space:nowrap}
+.note{font-size:14px;color:var(--soft);margin:0}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;border:0;cursor:pointer;font-size:16px}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cmp .r{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band"><div class="wrap tool">
+<form id="f" onsubmit="return false">
+<label for="prod">Ürün (CN kodu)
+<select id="prod"></select></label>
+<div class="pair">
+<label for="tons">AB'ye yıllık satış (ton)
+<input id="tons" type="number" min="0" step="10" value="2000" inputmode="decimal"></label>
+<label for="year">İthalat yılı
+<select id="year"><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select></label>
+</div>
+<label for="act">Doğrulanmış gerçek emisyonunuz (tCO₂e/ton)
+<small>Bilmiyorsanız boş bırakın. Örnek olarak doldurulmuştur.</small>
+<input id="act" type="number" min="0" step="0.01" value="2.40" inputmode="decimal"></label>
+<label for="price">SKDM sertifika fiyatı (€/tCO₂e)
+<small>Varsayılan: 2026 3. çeyrek resmi fiyatı, 82,32 €.</small>
+<input id="price" type="number" min="0" step="0.01" value="82.32" inputmode="decimal"></label>
+</form>
+
+<section class="out" aria-live="polite">
+<div class="kpis">
+<div class="k"><span>Varsayılan değerle yıllık maliyet</span><b id="kDef">–</b></div>
+<div class="k"><span>Doğrulanmış veriyle</span><b id="kAct">–</b></div>
+<div class="k hi"><span>Alıcınızın yıllık tasarrufu</span><b id="kSave">–</b></div>
+</div>
+<div>
+<h2 style="font-size:22px;margin-bottom:10px">Yıllara göre maliyet</h2>
+<div class="cmp" id="bars"></div>
+<p class="note" style="margin-top:10px">Turuncu: varsayılan değer. Mavi: doğrulanmış veri. Ek pay yıllar içinde artarken ücretsiz tahsisat azalıyor, bu yüzden aradaki fark büyüyor.</p>
+</div>
+<p class="note" id="detail"></p>
+<div>
+<a class="cta" id="mail" href="#">Bu hesap için ücretsiz rapor isteyin</a>
+<p class="note" style="margin-top:8px">Butona basınca hazır bir e-posta açılır. Açılmazsa adres: ugurluerdi@gmail.com</p>
+</div>
+</section>
+</div></main>
+
+<style>
+.src{background:var(--card);border-top:1px solid var(--line)}
+.src h2{font-size:24px;margin-bottom:10px}
+.src ul{margin:0;padding-left:20px;max-width:80ch;color:var(--soft)}
+.src li{margin-bottom:6px}
+</style>
+<section class="src band"><div class="wrap">
+<h2>Nasıl hesaplanıyor?</h2>
+<ul>
+<li>Varsayılan değerle: ton başına sertifika = varsayılan değer × (1 + ek pay) − SKDM faktörü × kıyas değeri. Ek pay 2026'da %10, 2027'de %20, 2028'den itibaren %30.</li>
+<li>Gerçek veriyle: ton başına sertifika = doğrulanmış emisyonunuz − SKDM faktörü × kıyas değeri. Ek pay uygulanmaz.</li>
+<li>SKDM faktörü (ücretsiz tahsisat payı): 2026 %97,5 · 2027 %95 · 2028 %90 · 2029 %77,5 · 2030 %51,5.</li>
+<li>Türkiye varsayılan değerleri ve kıyas değerleri, (AB) 2025/2621 sayılı Uygulama Tüzüğü'nden derlenen <a href="https://cbamguide.com/tr/exporters/steel/">cbamguide.com</a> tablolarından alınmıştır. 2027 ve sonrası göstergedir; kıyas değerleri güncellenebilir.</li>
+<li>Bu bir tahmin aracıdır, hukuki veya mali tavsiye değildir. Bağlayıcı rakam, ithalatçının resmi SKDM beyanındaki rakamdır.</li>
+</ul>
+</div></section>
+
+<script>
+{
+const P=[
+{c:'7318 15 88',n:'Altıgen başlı cıvata',d:5.430,b:1.364},
+{c:'7207 11 14',n:'Kütük (yarı mamul)',d:2.310,b:1.364},
+{c:'7214 20 00',n:'İnşaat demiri',d:2.310,b:1.364},
+{c:'7213 91 10',n:'Filmaşin',d:2.310,b:1.364},
+{c:'7216 10 00',n:'Profil',d:2.310,b:1.364},
+{c:'7208 51 20',n:'Sıcak haddelenmiş yassı',d:2.428,b:1.370},
+{c:'7210 49 00',n:'Çinko kaplı yassı',d:2.510,b:1.491},
+{c:'7306 30 77',n:'Kaynaklı boru',d:2.244,b:1.491},
+{c:'7308 90 98',n:'Çelik yapılar',d:5.520,b:1.491},
+{c:'7326 90 98',n:'Diğer demir-çelik eşya',d:2.583,b:1.491}
+];
+const MU={2026:.10,2027:.20,2028:.30,2029:.30,2030:.30};
+const CF={2026:.975,2027:.95,2028:.90,2029:.775,2030:.515};
+const $=i=>document.getElementById(i);
+$('prod').innerHTML=P.map((p,i)=>`<option value="${i}">${p.c} · ${p.n}</option>`).join('');
+const eur=v=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(v);
+const num=(v,d=2)=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:d}).format(v);
+const cert=(p,y,a)=>Math.max(0,(a==null?p.d*(1+MU[y]):a)-CF[y]*p.b);
+function draw(){
+const p=P[+$('prod').value]||P[0],t=Math.max(0,+$('tons').value||0),y=+$('year').value,pr=Math.max(0,+$('price').value||0);
+const aRaw=$('act').value.trim(),a=aRaw===''?null:Math.max(0,+aRaw);
+const cd=cert(p,y,null)*t*pr,ca=a==null?null:cert(p,y,a)*t*pr;
+$('kDef').textContent=eur(cd);
+$('kAct').textContent=ca==null?'Veri girin':eur(ca);
+$('kSave').textContent=ca==null?'–':eur(Math.max(0,cd-ca));
+const ys=[2026,2027,2028,2029,2030],rows=ys.map(yy=>({y:yy,d:cert(p,yy,null)*t*pr,a:a==null?null:cert(p,yy,a)*t*pr}));
+const mx=Math.max(1,...rows.map(r=>r.d));
+$('bars').innerHTML=rows.map(r=>`<div class="r"><span><b>${r.y}</b>${r.y===y?' · seçili':''}</span><div style="display:grid;gap:4px"><div class="track"><div class="fill" style="width:${r.d/mx*100}%;background:var(--acc)">${eur(r.d)}</div></div>${r.a==null?'':`<div class="track"><div class="fill" style="width:${r.a/mx*100}%;background:#4fb3e8">${eur(r.a)}</div></div>`}</div></div>`).join('');
+const be=p.d*(1+MU[y]);
+$('detail').textContent=`${p.c} için ${y} yılında varsayılan değer ${num(p.d,3)} tCO₂e/ton, ek payla ${num(be,3)}. Kıyas değeri ${num(p.b,3)}. Varsayılan değerle ton başına ${num(cert(p,y,null),3)} sertifika gerekir. Doğrulanmış emisyonunuz ${num(be,2)} tCO₂e/ton'un altındaysa alıcınız tasarruf eder.`;
+const body=`Merhaba Erdi,%0D%0A%0D%0AŞu hesap için ücretsiz rapor istiyorum:%0D%0AÜrün: ${encodeURIComponent(p.c+' '+p.n)}%0D%0AYıllık ton: ${t}%0D%0AYıl: ${y}%0D%0AGerçek emisyon: ${a==null?'bilinmiyor':a}%0D%0A%0D%0AFirma adı:%0D%0AAdım ve görevim:`;
+$('mail').href=`mailto:ugurluerdi@gmail.com?subject=${encodeURIComponent('SKDM rapor talebi')}&body=${body}`;
+}
+$('f').addEventListener('input',draw);
+draw();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

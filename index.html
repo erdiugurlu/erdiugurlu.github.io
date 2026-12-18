@@ -101,6 +101,7 @@ nav a{text-decoration:none;font-weight:500;padding:10px 0}
 .card p{margin:0;color:var(--soft)}
 .st{align-self:flex-start;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--sky2);color:var(--ink)}
 .st.now{background:var(--acc);color:#10223a}
+.go{font-weight:600;color:var(--ink);text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:4px;padding:8px 0}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
 .tags span{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:3px 9px}
 </style>
@@ -159,11 +160,11 @@ footer small{display:block;margin-top:18px;font-size:14px}
 <script>
 {
 const projects=[
-{st:'In progress',now:1,t:'CBAM cost calculator',d:'The EU publishes carbon border default values in a table thousands of rows long. Enter a CN code, origin and tonnage, and see what an EU buyer pays with default values compared with verified data. First focus: steel and fasteners from Türkiye.',tags:['Python','EU open data','Turkish + English']},
+{st:'Live (beta)',now:1,u:'cbam/',l:'Open the calculator',t:'CBAM cost calculator',d:'The EU publishes carbon border default values in a table thousands of rows long. Enter a CN code, origin and tonnage, and see what an EU buyer pays with default values compared with verified data. First focus: steel and fasteners from Türkiye.',tags:['Python','EU open data','Turkish + English']},
 {st:'Write-up coming',t:'AI agent for incident troubleshooting',d:'How an agent can read alerts and logs, propose a likely cause and hand the decision to the on-call engineer. The approach and lessons, without any employer code.',tags:['AI agents','Splunk','Human in the loop']},
 {st:'Case study',t:'Stateful alert provisioning',d:'A framework that manages the alert lifecycle: suppression, deduplication, triggered and resolved notifications and fire-count tracking, so on-call people see fewer, better alerts.',tags:['Splunk KV Store','REST APIs','Automation']}
 ];
-document.getElementById('cards').innerHTML=projects.map(p=>`<article class="card"><span class="st${p.now?' now':''}">${p.st}</span><h3>${p.t}</h3><p>${p.d}</p><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div></article>`).join('');
+document.getElementById('cards').innerHTML=projects.map(p=>`<article class="card"><span class="st${p.now?' now':''}">${p.st}</span><h3>${p.t}</h3><p>${p.d}</p>${p.u?`<a class="go" href="${p.u}">${p.l} →</a>`:''}<div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div></article>`).join('');
 
 const start=2012,end=2026.99,span=end-start;
 const jobs=[
