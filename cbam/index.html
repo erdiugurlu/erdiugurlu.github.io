@@ -24,14 +24,15 @@ a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{ou
 <style>
 nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);background:var(--sky)}
 nav a{text-decoration:none;font-weight:600;padding:10px 0}
+.lb{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:600 15px Inter,sans-serif;cursor:pointer}
 .top{background:var(--sky);padding-top:4px}
 .top h1{font-size:clamp(30px,4.2vw,48px);max-width:22ch}
 .top p{max-width:64ch;margin:14px 0 0;font-size:17px}
 </style>
-<nav><a href="../">← Erdi Uğurlu</a><span>SKDM / CBAM</span></nav>
+<nav><a href="../">← Erdi Uğurlu</a><span style="display:flex;gap:14px;align-items:center"><span data-t="navlab">SKDM / CBAM</span><button id="lang" type="button" class="lb" aria-label="Dil / Language">EN</button></span></nav>
 <header class="top band"><div class="wrap">
-<h1>Doğrulanmış emisyon verisi AB'li alıcınıza ne kadar kazandırır?</h1>
-<p>Ürününüzü ve yıllık tonajınızı seçin. Hesaplayıcı, AB'li ithalatçının ödeyeceği SKDM maliyetini AB'nin varsayılan değerleriyle ve sizin doğrulanmış verinizle karşılaştırır.</p>
+<h1 data-t="h1">Doğrulanmış emisyon verisi AB'li alıcınıza ne kadar kazandırır?</h1>
+<p data-t="intro">Ürününüzü ve yıllık tonajınızı seçin. Hesaplayıcı, AB'li ithalatçının ödeyeceği SKDM maliyetini AB'nin varsayılan değerleriyle ve sizin doğrulanmış verinizle karşılaştırır.</p>
 </div></header>
 
 <style>
@@ -58,38 +59,38 @@ select,input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border
 </style>
 <main class="band"><div class="wrap tool">
 <form id="f" onsubmit="return false">
-<label for="prod">Ürün (CN kodu)
+<label for="prod"><span data-t="lProd">Ürün (CN kodu)</span>
 <select id="prod"></select></label>
 <div class="pair">
-<label for="tons">AB'ye yıllık satış (ton)
+<label for="tons"><span data-t="lTons">AB'ye yıllık satış (ton)</span>
 <input id="tons" type="number" min="0" step="10" value="2000" inputmode="decimal"></label>
-<label for="year">İthalat yılı
+<label for="year"><span data-t="lYear">İthalat yılı</span>
 <select id="year"><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select></label>
 </div>
-<label for="act">Doğrulanmış gerçek emisyonunuz (tCO₂e/ton)
-<small>Bilmiyorsanız boş bırakın. Örnek olarak doldurulmuştur.</small>
+<label for="act"><span data-t="lAct">Doğrulanmış gerçek emisyonunuz (tCO₂e/ton)</span>
+<small data-t="sAct">Bilmiyorsanız boş bırakın. Örnek olarak doldurulmuştur.</small>
 <input id="act" type="number" min="0" step="0.01" value="2.40" inputmode="decimal"></label>
-<label for="price">SKDM sertifika fiyatı (€/tCO₂e)
-<small>Varsayılan: 2026 3. çeyrek resmi fiyatı, 82,32 €.</small>
+<label for="price"><span data-t="lPrice">SKDM sertifika fiyatı (€/tCO₂e)</span>
+<small data-t="sPrice">Varsayılan: 2026 3. çeyrek resmi fiyatı, 82,32 €.</small>
 <input id="price" type="number" min="0" step="0.01" value="82.32" inputmode="decimal"></label>
 </form>
 
 <section class="out" aria-live="polite">
 <div class="kpis">
-<div class="k"><span>Varsayılan değerle yıllık maliyet</span><b id="kDef">–</b></div>
-<div class="k"><span>Doğrulanmış veriyle</span><b id="kAct">–</b></div>
-<div class="k hi"><span>Alıcınızın yıllık tasarrufu</span><b id="kSave">–</b></div>
+<div class="k"><span data-t="k1">Varsayılan değerle yıllık maliyet</span><b id="kDef">–</b></div>
+<div class="k"><span data-t="k2">Doğrulanmış veriyle</span><b id="kAct">–</b></div>
+<div class="k hi"><span data-t="k3">Alıcınızın yıllık tasarrufu</span><b id="kSave">–</b></div>
 </div>
 <div>
-<h2 style="font-size:22px;margin-bottom:10px">Yıllara göre maliyet</h2>
+<h2 style="font-size:22px;margin-bottom:10px" data-t="hYears">Yıllara göre maliyet</h2>
 <div class="cmp" id="bars"></div>
-<p class="note" style="margin-top:10px">Turuncu: varsayılan değer. Mavi: doğrulanmış veri. Ek pay yıllar içinde artarken ücretsiz tahsisat azalıyor, bu yüzden aradaki fark büyüyor.</p>
+<p class="note" style="margin-top:10px" data-t="barNote">Turuncu: varsayılan değer. Mavi: doğrulanmış veri. Ek pay yıllar içinde artarken ücretsiz tahsisat azalıyor, bu yüzden aradaki fark büyüyor.</p>
 </div>
 <p class="note" id="detail"></p>
 <div>
-<a class="cta" id="mail" href="#">Bu hesap için ücretsiz rapor isteyin</a>
-<p class="note" style="margin-top:8px">Butona basınca hazır bir e-posta açılır. Açılmazsa adres: ugurluerdi@gmail.com</p>
-<p style="margin-top:14px"><a href="demo/" style="font-weight:600;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:4px">Gerçek veriyi nasıl çıkarırsınız? Veri dosyası demosunu deneyin →</a></p>
+<a class="cta" id="mail" href="#" data-t="cta">Bu hesap için ücretsiz rapor isteyin</a>
+<p class="note" style="margin-top:8px" data-t="ctaNote">Butona basınca hazır bir e-posta açılır. Açılmazsa adres: ugurluerdi@gmail.com</p>
+<p style="margin-top:14px"><a href="demo/" style="font-weight:600;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:4px" data-t="demoLink">Gerçek veriyi nasıl çıkarırsınız? Veri dosyası demosunu deneyin →</a></p>
 </div>
 </section>
 </div></main>
@@ -101,8 +102,8 @@ select,input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border
 .src li{margin-bottom:6px}
 </style>
 <section class="src band"><div class="wrap">
-<h2>Nasıl hesaplanıyor?</h2>
-<ul>
+<h2 data-t="hHow">Nasıl hesaplanıyor?</h2>
+<ul data-t="how" data-html>
 <li>Varsayılan değerle: ton başına sertifika = varsayılan değer × (1 + ek pay) − SKDM faktörü × kıyas değeri. Ek pay 2026'da %10, 2027'de %20, 2028'den itibaren %30.</li>
 <li>Gerçek veriyle: ton başına sertifika = doğrulanmış emisyonunuz − SKDM faktörü × kıyas değeri. Ek pay uygulanmaz.</li>
 <li>SKDM faktörü (ücretsiz tahsisat payı): 2026 %97,5 · 2027 %95 · 2028 %90 · 2029 %77,5 · 2030 %51,5.</li>
@@ -128,27 +129,33 @@ const P=[
 const MU={2026:.10,2027:.20,2028:.30,2029:.30,2030:.30};
 const CF={2026:.975,2027:.95,2028:.90,2029:.775,2030:.515};
 const $=i=>document.getElementById(i);
+const NE={'7318 15 88':'Hex-head bolts','7207 11 14':'Billets (semi-finished)','7214 20 00':'Rebar','7213 91 10':'Wire rod','7216 10 00':'Sections','7208 51 20':'Hot-rolled flat','7210 49 00':'Zinc-coated flat','7306 30 77':'Welded pipe','7308 90 98':'Steel structures','7326 90 98':'Other iron/steel articles'};
+const T={tr:{},en:{navlab:'CBAM',h1:'How much does verified emissions data save your EU buyer?',intro:'Pick your product and yearly tonnage. The calculator compares the CBAM cost your EU importer pays with EU default values and with your verified data.',lProd:'Product (CN code)',lTons:'Yearly sales to the EU (tonnes)',lYear:'Import year',lAct:'Your verified actual emissions (tCO₂e/tonne)',sAct:'Leave empty if you don\'t know. Filled in as an example.',lPrice:'CBAM certificate price (€/tCO₂e)',sPrice:'Default: official Q3 2026 price, €82.32.',k1:'Yearly cost with default values',k2:'With verified data',k3:'Your buyer\'s yearly saving',hYears:'Cost by year',barNote:'Orange: default value. Blue: verified data. The mark-up rises and free allocation falls over the years, so the gap grows.',cta:'Request a free report for this calculation',ctaNote:'The button opens a ready-made email. If it doesn\'t, the address is ugurluerdi@gmail.com',demoLink:'How do you get real data? Try the data pack demo →',hHow:'How is it calculated?',how:'<li>With default values: certificates per tonne = default value × (1 + mark-up) − CBAM factor × benchmark. Mark-up: 10% in 2026, 20% in 2027, 30% from 2028.</li><li>With actual data: certificates per tonne = your verified emissions − CBAM factor × benchmark. No mark-up.</li><li>CBAM factor (free allocation share): 2026 97.5% · 2027 95% · 2028 90% · 2029 77.5% · 2030 51.5%.</li><li>Türkiye default and benchmark values come from <a href="https://cbamguide.com/tr/exporters/steel/">cbamguide.com</a> tables compiled from Implementing Regulation (EU) 2025/2621. 2027 onward is indicative; benchmarks may be updated.</li><li>This is an estimation tool, not legal or financial advice. The binding figure is the one in the importer\'s official CBAM declaration.</li>',title:'CBAM cost calculator'}};
+document.querySelectorAll('[data-t]').forEach(e=>T.tr[e.dataset.t]=e.hasAttribute('data-html')?e.innerHTML:e.textContent);T.tr.title=document.title;
+let lang;try{lang=localStorage.getItem('lang')}catch{}lang=lang||(/^tr/i.test(navigator.language)?'tr':'en');
+function applyLang(){document.documentElement.lang=lang;document.title=T[lang].title;document.querySelectorAll('[data-t]').forEach(e=>{const v=T[lang][e.dataset.t];if(v==null)return;e.hasAttribute('data-html')?e.innerHTML=v:e.textContent=v});$('lang').textContent=lang==='tr'?'EN':'TR';const sel=$('prod').value;$('prod').innerHTML=P.map((p,i)=>`<option value="${i}">${p.c} · ${lang==='en'?NE[p.c]:p.n}</option>`).join('');$('prod').value=sel||'0';draw()}
+$('lang').addEventListener('click',()=>{lang=lang==='tr'?'en':'tr';try{localStorage.setItem('lang',lang)}catch{}applyLang()});
 $('prod').innerHTML=P.map((p,i)=>`<option value="${i}">${p.c} · ${p.n}</option>`).join('');
-const eur=v=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(v);
-const num=(v,d=2)=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:d}).format(v);
+const eur=v=>new Intl.NumberFormat(lang==='en'?'en-GB':'tr-TR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(v);
+const num=(v,d=2)=>new Intl.NumberFormat(lang==='en'?'en-GB':'tr-TR',{maximumFractionDigits:d}).format(v);
 const cert=(p,y,a)=>Math.max(0,(a==null?p.d*(1+MU[y]):a)-CF[y]*p.b);
 function draw(){
 const p=P[+$('prod').value]||P[0],t=Math.max(0,+$('tons').value||0),y=+$('year').value,pr=Math.max(0,+$('price').value||0);
 const aRaw=$('act').value.trim(),a=aRaw===''?null:Math.max(0,+aRaw);
 const cd=cert(p,y,null)*t*pr,ca=a==null?null:cert(p,y,a)*t*pr;
 $('kDef').textContent=eur(cd);
-$('kAct').textContent=ca==null?'Veri girin':eur(ca);
+$('kAct').textContent=ca==null?(lang==='en'?'Enter data':'Veri girin'):eur(ca);
 $('kSave').textContent=ca==null?'–':eur(Math.max(0,cd-ca));
 const ys=[2026,2027,2028,2029,2030],rows=ys.map(yy=>({y:yy,d:cert(p,yy,null)*t*pr,a:a==null?null:cert(p,yy,a)*t*pr}));
 const mx=Math.max(1,...rows.map(r=>r.d));
-$('bars').innerHTML=rows.map(r=>`<div class="r"><span><b>${r.y}</b>${r.y===y?' · seçili':''}</span><div style="display:grid;gap:4px"><div class="track"><div class="fill" style="width:${r.d/mx*100}%;background:var(--acc)">${eur(r.d)}</div></div>${r.a==null?'':`<div class="track"><div class="fill" style="width:${r.a/mx*100}%;background:#4fb3e8">${eur(r.a)}</div></div>`}</div></div>`).join('');
+$('bars').innerHTML=rows.map(r=>`<div class="r"><span><b>${r.y}</b>${r.y===y?(lang==='en'?' · selected':' · seçili'):''}</span><div style="display:grid;gap:4px"><div class="track"><div class="fill" style="width:${r.d/mx*100}%;background:var(--acc)">${eur(r.d)}</div></div>${r.a==null?'':`<div class="track"><div class="fill" style="width:${r.a/mx*100}%;background:#4fb3e8">${eur(r.a)}</div></div>`}</div></div>`).join('');
 const be=p.d*(1+MU[y]);
-$('detail').textContent=`${p.c} için ${y} yılında varsayılan değer ${num(p.d,3)} tCO₂e/ton, ek payla ${num(be,3)}. Kıyas değeri ${num(p.b,3)}. Varsayılan değerle ton başına ${num(cert(p,y,null),3)} sertifika gerekir. Doğrulanmış emisyonunuz ${num(be,2)} tCO₂e/ton'un altındaysa alıcınız tasarruf eder.`;
-const body=`Merhaba Erdi,%0D%0A%0D%0AŞu hesap için ücretsiz rapor istiyorum:%0D%0AÜrün: ${encodeURIComponent(p.c+' '+p.n)}%0D%0AYıllık ton: ${t}%0D%0AYıl: ${y}%0D%0AGerçek emisyon: ${a==null?'bilinmiyor':a}%0D%0A%0D%0AFirma adı:%0D%0AAdım ve görevim:`;
-$('mail').href=`mailto:ugurluerdi@gmail.com?subject=${encodeURIComponent('SKDM rapor talebi')}&body=${body}`;
+$('detail').textContent=lang==='en'?`For ${p.c} in ${y}, the default value is ${num(p.d,3)} tCO₂e/t, ${num(be,3)} with mark-up. Benchmark: ${num(p.b,3)}. With default values ${num(cert(p,y,null),3)} certificates are needed per tonne. If your verified emissions are below ${num(be,2)} tCO₂e/t, your buyer saves.`:`${p.c} için ${y} yılında varsayılan değer ${num(p.d,3)} tCO₂e/ton, ek payla ${num(be,3)}. Kıyas değeri ${num(p.b,3)}. Varsayılan değerle ton başına ${num(cert(p,y,null),3)} sertifika gerekir. Doğrulanmış emisyonunuz ${num(be,2)} tCO₂e/ton'un altındaysa alıcınız tasarruf eder.`;
+const body=lang==='en'?`Hi Erdi,%0D%0A%0D%0AI'd like a free report for this calculation:%0D%0AProduct: ${encodeURIComponent(p.c+' '+NE[p.c])}%0D%0ATonnes per year: ${t}%0D%0AYear: ${y}%0D%0AActual emissions: ${a==null?'unknown':a}%0D%0A%0D%0ACompany:%0D%0AName and role:`:`Merhaba Erdi,%0D%0A%0D%0AŞu hesap için ücretsiz rapor istiyorum:%0D%0AÜrün: ${encodeURIComponent(p.c+' '+p.n)}%0D%0AYıllık ton: ${t}%0D%0AYıl: ${y}%0D%0AGerçek emisyon: ${a==null?'bilinmiyor':a}%0D%0A%0D%0AFirma adı:%0D%0AAdım ve görevim:`;
+$('mail').href=`mailto:ugurluerdi@gmail.com?subject=${encodeURIComponent(lang==='en'?'CBAM report request':'SKDM rapor talebi')}&body=${body}`;
 }
 $('f').addEventListener('input',draw);
-draw();
+applyLang();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
