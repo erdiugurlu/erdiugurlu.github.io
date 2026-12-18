@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKDM veri dosyası demosu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--soft:light-dark(#4a5b70,#a9b8ca);--sky:light-dark(#4fb3e8,#16466b);--line:light-dark(#dfe7ef,#22344a);--card:light-dark(#f4f9fd,#10213a);--acc:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn.main{background:var(--ink);color:var(--bg)}
+a:focus-visible,button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.note{font-size:14px;color:var(--soft);margin:0}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);background:var(--sky)}
+nav a{text-decoration:none;font-weight:600;padding:10px 0}
+.top{background:var(--sky)}
+.top h1{font-size:clamp(30px,4.2vw,46px);max-width:24ch}
+.top p{max-width:66ch;margin:14px 0 0;font-size:17px}
+</style>
+<nav><a href="../">← SKDM hesaplayıcı</a><a href="../../">Erdi Uğurlu</a></nav>
+<header class="top band"><div class="wrap">
+<h1>Faturalardan doğrulayıcıya hazır SKDM dosyasına</h1>
+<p>Bir cıvata tesisinin doğalgaz e-Faturaları, üretim tablosu ve filmaşin alımları tek ekranda gerçek gömülü emisyona dönüşür. Her rakam kaynağına bağlanır, eksik tedarikçi verisi için talep e-postası hazırlanır. Dosyalar tarayıcınızdan çıkmaz.</p>
+</div></header>
+
+<style>
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start}
+.fc h3{font-size:18px}
+.fc ul{margin:0;padding-left:18px;font-size:14px;color:var(--soft)}
+.fc input[type=file]{font-size:14px;width:100%}
+.bar0{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.sample{display:inline-block;font-size:13px;font-weight:600;background:var(--acc);color:#10223a;border-radius:999px;padding:3px 10px}
+</style>
+<section class="band"><div class="wrap">
+<h2 style="font-size:26px;margin-bottom:6px">1. Belgeler</h2>
+<p class="note" style="margin-bottom:14px"><span class="sample" id="mode">Örnek veri yüklü</span> Örnek bir tesisin uydurma verileriyle açılır. Kendi dosyalarınızı yükleyerek değiştirebilirsiniz.</p>
+<div class="files">
+<div class="fc"><h3>Doğalgaz e-Faturaları</h3><ul id="lGas"></ul><input id="fGas" type="file" accept=".xml" multiple aria-label="Doğalgaz e-Fatura XML dosyaları"></div>
+<div class="fc"><h3>Üretim tablosu (CSV)</h3><ul id="lProd"></ul><input id="fProd" type="file" accept=".csv" aria-label="Üretim tablosu CSV"><p class="note">Sütunlar: cn_kodu, urun, uretim_ton, ab_sevk_ton</p></div>
+<div class="fc"><h3>Filmaşin alımları (CSV)</h3><ul id="lRod"></ul><input id="fRod" type="file" accept=".csv" aria-label="Filmaşin alımları CSV"><p class="note">Sütunlar: tedarikci, belge_no, ton, gomulu_emisyon</p></div>
+</div>
+<div class="bar0"><button class="btn" id="reset" type="button">Örnek veriye dön</button><span class="note" id="err" role="status"></span></div>
+</div></section>
+
+<style>
+.res{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin:16px 0 22px}
+.k{border-top:4px solid var(--line);padding-top:8px}.k.hi{border-color:var(--acc)}
+.k span{display:block;font-size:14px;color:var(--soft)}
+.k b{font-family:Outfit,sans-serif;font-size:clamp(26px,3vw,34px);font-weight:600}
+.split{display:grid;gap:10px}
+.sr{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.st{display:flex;height:36px;border-radius:8px;overflow:hidden;background:var(--line)}
+.st i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:600;color:#10223a;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+@media(max-width:600px){.sr{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="res band"><div class="wrap">
+<h2 style="font-size:26px">2. Sonuç</h2>
+<p id="lead" style="font-size:18px;max-width:70ch;margin:10px 0 0"></p>
+<div class="kpis">
+<div class="k hi"><span>Gerçek gömülü emisyon</span><b id="kSee">–</b></div>
+<div class="k"><span>Varsayılan değer (ek pay dahil, 2026)</span><b id="kDef">–</b></div>
+<div class="k hi"><span>AB'li alıcının yıllık tasarrufu</span><b id="kSave">–</b></div>
+<div class="k"><span>Varsayılanla hesaplanan pay</span><b id="kGap">–</b></div>
+</div>
+<div class="split" id="split"></div>
+<div class="legend"><span style="--c:#4fb3e8">Tesis doğrudan emisyonu (doğalgaz)</span><span style="--c:#10223a;color:var(--ink)">Filmaşin, tedarikçi verisiyle</span><span style="--c:var(--acc)">Filmaşin, varsayılan değerle (veri eksik)</span></div>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.miss td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+</style>
+<section class="band"><div class="wrap">
+<h2 style="font-size:26px;margin-bottom:6px">3. Kanıt tablosu</h2>
+<p class="note" style="margin-bottom:12px">Doğrulayıcının ilk sorusu: bu rakam nereden geldi? Her satır bir belgeye ve o belgedeki alana bağlı.</p>
+<div class="scroll"><table class="stack" id="ev"><thead><tr><th>Kaynak belge</th><th>Alan</th><th>Değer</th><th>Faktör</th><th>tCO₂e</th><th>Kullanım</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.miss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(16px,3vw,36px);align-items:start}
+.miss ul{margin:8px 0 0;padding-left:20px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;white-space:pre-wrap;font:14px/1.55 Inter,sans-serif;margin:10px 0 0}
+@media(max-width:860px){.miss{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap miss">
+<div>
+<h2 style="font-size:26px">4. Eksik veriler</h2>
+<ul id="gaps"></ul>
+</div>
+<div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="font-size:20px">Tedarikçiye hazır talep e-postası</h3><button class="btn" id="copy" type="button">Kopyala</button></div>
+<pre id="mail"></pre>
+</div>
+</div></section>
+
+<style>
+.how{background:var(--card);border-top:1px solid var(--line)}
+.how ul{margin:10px 0 0;padding-left:20px;max-width:82ch;color:var(--soft)}
+.how li{margin-bottom:6px}
+</style>
+<section class="how band"><div class="wrap">
+<h2 style="font-size:24px">Nasıl hesaplandı?</h2>
+<ul>
+<li>Doğrudan emisyon: e-Faturadaki doğalgaz miktarı (Sm³) × yaklaşık 1,94 kg CO₂/Sm³ (34,5 MJ/Sm³ alt ısıl değer × 56,1 kg CO₂/GJ, IPCC varsayılanı). Fatura kWh ise 10,64 kWh/Sm³ ile çevrilir.</li>
+<li>Elektrik: Demir-çelik ürünlerinde SKDM kapsamında dolaylı emisyon sayılmadığı için hesaba katılmaz.</li>
+<li>Girdi malzemesi: Her filmaşin alımı × tedarikçinin bildirdiği gömülü emisyon. Veri yoksa Türkiye filmaşin varsayılan değeri (2,310 tCO₂e/t) kullanılır ve eksik olarak işaretlenir.</li>
+<li>Dağıtım: Toplam emisyon, ürünlerin üretim tonajına göre paylaştırılır ve tona bölünür.</li>
+<li>Karşılaştırma ve tasarruf, ana hesaplayıcıdaki 2026 kurallarıyla yapılır: %10 ek pay, %97,5 SKDM faktörü, 82,32 €/tCO₂e.</li>
+<li>Bu bir demodur. Gerçek beyanda izleme yöntemi, ölçüm belirsizliği ve tesis sınırı doğrulayıcı tarafından kontrol edilir; bu sayfa doğrulayıcı onayının yerine geçmez.</li>
+</ul>
+<p style="margin-top:18px"><a class="btn main" href="mailto:ugurluerdi@gmail.com?subject=SKDM%20veri%20dosyas%C4%B1%20demosu">Kendi verinizle denemek ister misiniz? Yazın</a></p>
+<p class="note" style="margin-top:8px">ugurluerdi@gmail.com</p>
+</div></section>
+
+<script>
+{
+const EF_SM3=0.0345*56.1/1000, KWH_PER_SM3=10.64, ROD_DEF=2.310, PRICE=82.32, MU=.10, CF=.975;
+const DEF={'7318 15 88':{d:5.430,b:1.364},'7318 15 89':{d:5.430,b:1.364}};
+const gx=(no,dt,q,u,sup)=>`<?xml version="1.0" encoding="UTF-8"?><Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:CustomizationID>TR1.2</cbc:CustomizationID><cbc:ID>${no}</cbc:ID><cbc:IssueDate>${dt}</cbc:IssueDate><cac:AccountingSupplierParty><cac:Party><cac:PartyName><cbc:Name>${sup}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingSupplierParty><cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:InvoicedQuantity unitCode="${u}">${q}</cbc:InvoicedQuantity><cac:Item><cbc:Name>Doğalgaz tüketim bedeli</cbc:Name></cac:Item></cac:InvoiceLine></Invoice>`;
+const S={
+gas:[['GDZ2026000000311','2026-03-31',176400,'SM3'],['GDZ2026000000642','2026-06-30',181200,'SM3'],['GDZ2026000000958','2026-09-30',172900,'SM3'],['GDZ2026000001277','2026-12-31',1997000,'KWH']].map(([n,d,q,u])=>({name:n+'.xml',text:gx(n,d,q,u,'Örnek Gaz Dağıtım A.Ş.')})),
+prod:{name:'uretim_2026.csv',text:'cn_kodu,urun,uretim_ton,ab_sevk_ton\n7318 15 88,Altıgen başlı cıvata 8.8,9200,3100\n7318 15 89,Flanşlı cıvata 10.9,2800,900'},
+rod:{name:'filmasin_alim_2026.csv',text:'tedarikci,belge_no,ton,gomulu_emisyon\nÖrnek Çelik A (ark ocağı),FTR2026-0412,7000,0.45\nÖrnek Çelik B (entegre),FTR2026-0788,4000,1.95\nÖrnek Çelik C,FTR2026-1033,1900,'}
+};
+let D={gas:S.gas,prod:S.prod,rod:S.rod},sample=true;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(v,d=2)=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d>2?d:0}).format(v);
+const eur=v=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(v);
+const num=s=>{s=String(s??'').trim().replace(/\s/g,'');if(!s)return NaN;if(/,\d{1,3}$/.test(s)&&!/\.\d+,/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
+function csv(t){const L=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());const sep=(L[0].match(/;/g)||[]).length>(L[0].match(/,/g)||[]).length?';':',';const h=L[0].split(sep).map(x=>x.trim().toLowerCase());return L.slice(1).map((l,i)=>{const c=l.split(sep);const o={_row:i+2};h.forEach((k,j)=>o[k]=(c[j]??'').trim());return o})}
+function gas(file){const x=new DOMParser().parseFromString(file.text,'application/xml');if(x.getElementsByTagName('parsererror').length)throw new Error(file.name+': XML okunamadı');const g=(n,el=x)=>el.getElementsByTagNameNS('*',n);const id=g('ID')[0]?.textContent||'?',dt=g('IssueDate')[0]?.textContent||'';const out=[];[...g('InvoiceLine')].forEach(line=>{const nm=(g('Name',line)[0]?.textContent||'').toLowerCase();const q=g('InvoicedQuantity',line)[0];if(!q||!/gaz/.test(nm))return;const u=(q.getAttribute('unitCode')||'').toUpperCase();const v=num(q.textContent);const sm3=u==='KWH'?v/KWH_PER_SM3:v;out.push({file:file.name,field:`Fatura ${id} (${dt}) · ${u==='KWH'?'kWh':'Sm³'}`,val:v,unit:u==='KWH'?'kWh':'Sm³',sm3,t:sm3*EF_SM3})});if(!out.length)throw new Error(file.name+': doğalgaz satırı bulunamadı');return out}
+function calc(){
+const G=D.gas.flatMap(gas),P=csv(D.prod.text),R=csv(D.rod.text);
+const prod=P.map(r=>({cn:r.cn_kodu,name:r.urun,t:num(r.uretim_ton),eu:num(r.ab_sevk_ton)||0,row:r._row})).filter(r=>r.t>0);
+if(!prod.length)throw new Error('Üretim tablosunda ton bulunamadı');
+const rod=R.map(r=>{const e=num(r.gomulu_emisyon),has=isFinite(e);return{sup:r.tedarikci,doc:r.belge_no,t:num(r.ton),e:has?e:ROD_DEF,has,row:r._row}}).filter(r=>r.t>0);
+const dir=G.reduce((a,b)=>a+b.t,0),rk=rod.filter(r=>r.has).reduce((a,r)=>a+r.t*r.e,0),rd=rod.filter(r=>!r.has).reduce((a,r)=>a+r.t*r.e,0);
+const tot=dir+rk+rd,pt=prod.reduce((a,p)=>a+p.t,0),see=tot/pt;
+const rows=prod.map(p=>{const d=DEF[p.cn]||DEF['7318 15 88'];const cd=Math.max(0,d.d*(1+MU)-CF*d.b),ca=Math.max(0,see-CF*d.b);return{...p,d,cd,ca,save:(cd-ca)*p.eu*PRICE}});
+return{G,prod,rod,dir,rk,rd,tot,pt,see,rows};
+}
+function draw(){
+let r;try{r=calc();$('err').textContent=''}catch(e){$('err').textContent='Hata: '+e.message;return}
+$('mode').textContent=sample?'Örnek veri yüklü':'Sizin verileriniz';
+$('lGas').innerHTML=D.gas.map(x=>`<li>${esc(x.name)}</li>`).join('');$('lProd').innerHTML=`<li>${esc(D.prod.name)}</li>`;$('lRod').innerHTML=`<li>${esc(D.rod.name)}</li>`;
+const def=r.rows[0].d.d*(1+MU),save=r.rows.reduce((a,x)=>a+x.save,0),missT=r.rod.filter(x=>!x.has).reduce((a,x)=>a+x.t,0);
+$('kSee').textContent=f(r.see,3)+' tCO₂e/t';$('kDef').textContent=f(def,3)+' tCO₂e/t';$('kSave').textContent=eur(save);$('kGap').textContent=f(r.rd/r.tot*100,0)+'%';
+$('lead').textContent=`Tesisin cıvatalarında gerçek gömülü emisyon ${f(r.see,2)} tCO₂e/ton; AB varsayılan değeri ek payla ${f(def,2)}. AB'ye sevk edilen ${f(r.rows.reduce((a,x)=>a+x.eu,0),0)} ton için alıcının 2026 tasarrufu yaklaşık ${eur(save)}. Toplamın %${f(r.rd/r.tot*100,0)} kadarı hâlâ eksik tedarikçi verisi yüzünden varsayılan değerle hesaplandı.`;
+const seg=(v,c,l)=>v>0?`<i style="width:${v/r.tot*100}%;background:${c}" title="${l}">${v/r.tot>.12?f(v/r.pt,2):''}</i>`:'';
+$('split').innerHTML=`<div class="sr"><span><b>Gerçek veri</b><br>${f(r.see,3)} tCO₂e/t</span><div class="st">${seg(r.dir,'#4fb3e8','Doğrudan')}${seg(r.rk,'#10223a;color:#fff','Tedarikçi verisi')}${seg(r.rd,'var(--acc)','Varsayılan')}</div></div><div class="sr"><span><b>Varsayılan değer</b><br>${f(def,3)} tCO₂e/t</span><div class="st" style="width:100%"><i style="width:100%;background:var(--line);color:var(--ink)">AB varsayılanı + %10 ek pay</i></div></div>`;
+const scale=r.see/def;document.querySelector('#split .sr .st').style.width=Math.min(100,scale*100)+'%';
+const ev=[
+...r.G.map(g=>[g.file,g.field,f(g.val,0)+' '+g.unit,f(EF_SM3*1000,2)+' kg CO₂/Sm³',f(g.t,1),'Doğrudan emisyon',false]),
+...r.rod.map(x=>[D.rod.name+' · satır '+x.row,`${x.sup} · ${x.doc}`,f(x.t,0)+' t',x.has?f(x.e,2)+' tCO₂e/t (tedarikçi)':f(x.e,3)+' tCO₂e/t (varsayılan)',f(x.t*x.e,1),x.has?'Girdi malzemesi':'Girdi malzemesi · veri eksik',!x.has]),
+...r.prod.map(p=>[D.prod.name+' · satır '+p.row,`${p.cn} · ${p.name}`,f(p.t,0)+' t üretim, '+f(p.eu,0)+' t AB',f(p.t/r.pt*100,0)+'% pay',f(r.tot*p.t/r.pt,1),'Ürüne dağıtım',false])];
+$('ev').tBodies[0].innerHTML=ev.map(e=>`<tr${e[6]?' class="miss"':''}><td>${esc(e[0])}</td><td>${esc(e[1])}</td><td class="n">${esc(e[2])}</td><td>${esc(e[3])}</td><td class="n">${esc(e[4])}</td><td>${esc(e[5])}</td></tr>`).join('');
+const miss=r.rod.filter(x=>!x.has);
+const gaps=[...miss.map(x=>`<li><b>${esc(x.sup)}</b>: ${f(x.t,0)} ton filmaşin için gömülü emisyon verisi yok. Gelirse gerçek değer ${f((r.tot-x.t*ROD_DEF+x.t*1.0)/r.pt,2)} tCO₂e/t'ye inebilir (tedarikçi 1,0 bildirirse).</li>`),'<li>Doğalgaz faturalarının yanında sayaç okuma tutanakları doğrulayıcıya hazır tutulmalı.</li>','<li>Tesis sınırı ve izleme yöntemi belgesi (hangi hatlar, hangi sayaçlar) henüz yüklenmedi.</li>'];
+$('gaps').innerHTML=gaps.join('');
+const s=miss[0];
+$('mail').textContent=s?`Konu: SKDM gömülü emisyon verisi talebi (${s.doc})
+
+Sayın ${s.sup} yetkilisi,
+
+AB'deki müşterilerimizin SKDM beyanları için, ${s.doc} numaralı belgeyle tarafınızdan aldığımız ${f(s.t,0)} ton filmaşinin gömülü emisyon verisine ihtiyacımız var.
+
+Rica ettiğimiz bilgiler:
+1. Üretim tesisinin adı, adresi ve varsa SKDM Kayıt Sistemi tesis kimliği
+2. Ürünün CN kodu ve üretim rotası (ark ocağı / entegre)
+3. Ton başına doğrudan gömülü emisyon (tCO₂e/t) ve raporlama dönemi
+4. Verinin akredite bir doğrulayıcı tarafından doğrulanıp doğrulanmadığı
+5. Mümkünse AB'nin SKDM iletişim şablonu (Communication template) ile
+
+Bu veri gelmezse AB varsayılan değeri (${f(ROD_DEF,3)} tCO₂e/t) kullanmak zorunda kalıyoruz; bu da ortak müşterilerimiz için ek maliyet demek.
+
+İlginiz için teşekkür ederiz.
+Saygılarımızla`:'Tüm tedarikçilerin verisi mevcut. Talep e-postasına gerek yok.';
+}
+const rd=(file)=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok({name:file.name,text:fr.result});fr.onerror=no;fr.readAsText(file)});
+$('fGas').addEventListener('change',async e=>{if(!e.target.files.length)return;D.gas=await Promise.all([...e.target.files].map(rd));sample=false;draw()});
+$('fProd').addEventListener('change',async e=>{if(!e.target.files[0])return;D.prod=await rd(e.target.files[0]);sample=false;draw()});
+$('fRod').addEventListener('change',async e=>{if(!e.target.files[0])return;D.rod=await rd(e.target.files[0]);sample=false;draw()});
+$('reset').addEventListener('click',()=>{D={gas:S.gas,prod:S.prod,rod:S.rod};sample=true;['fGas','fProd','fRod'].forEach(i=>$(i).value='');draw()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('mail').textContent);$('copy').textContent='Kopyalandı'}catch{$('copy').textContent='Kopyalanamadı, metni seçin'}setTimeout(()=>$('copy').textContent='Kopyala',2000)});
+draw();
+}
+</script>
+</body>
+</html>
